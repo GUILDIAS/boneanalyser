@@ -1,0 +1,32 @@
+# Bone Resorption Analyzer - Docker Image
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Instalar dependências do sistema para OpenCV
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copiar requirements e instalar
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar código
+COPY main.py .
+
+# Copiar weights (se existir)
+COPY *.pt ./
+
+# Expor porta
+EXPOSE 8000
+
+# Variáveis de ambiente
+ENV YOLO_WEIGHTS_PATH=best.pt
+
+# Comando de inicialização
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
